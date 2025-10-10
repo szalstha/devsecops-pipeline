@@ -1,19 +1,38 @@
 name: CI/CD Pipeline for Node.js App
+
 on:
   push:
     branches:
       - master
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
+      # 1. Checkout repo
       - uses: actions/checkout@v3
+
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
           node-version: '18'
+
+      # 3. Install dependencies
       - run: npm install
+
+      # 4. Run Snyk vulnerability test
       - run: npx snyk test --severity-threshold=high
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # 5. Deploy to VM
+      - name: Deploy to VM
+        run: |
+          echo "$DEPLOY_KEY" > deploy_key
+          chmod 600 deploy_key
+          scp -i deploy_key -o StrictHostKeyChecking=no -r ./ azureuser@20.24.211.5:/var/www/app
+          ssh -i deploy_key -o StrictHostKeyChecking=no azureuser@20.24.211.5 "cd /var/www/app && npm install && node index.js &"
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
 
