@@ -9,8 +9,8 @@
     "test": "echo 'Running tests' && exit 0"
   },
   "dependencies": {
-    "express": "4.17.0",
-    "lodash": "4.17.11",
+    "express": "^4.20.0",
+    "lodash": "^4.17.21",
     "minimatch": "3.0.4"
   },
   "devDependencies": {
